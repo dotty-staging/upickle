@@ -197,11 +197,11 @@ private def keyToIndexImpl[T](x: Expr[String])(using Quotes, Type[T]): Expr[Int]
   z.asExpr.asInstanceOf[Expr[Int]]
 }
 
-private[upickle] inline def writeLength[T](inline thisOuter: upickle.core.Types with upickle.implicits.MacrosCommon,
+private[upickle] inline def writeLength[T](inline thisOuter: upickle.core.Types & upickle.implicits.MacrosCommon,
                           inline v: T): Int =
   ${writeLengthImpl[T]('thisOuter, 'v)}
 
-private def serDfltVals(using quotes: Quotes)(thisOuter: Expr[upickle.core.Types with upickle.implicits.MacrosCommon],
+private def serDfltVals(using quotes: Quotes)(thisOuter: Expr[upickle.core.Types & upickle.implicits.MacrosCommon],
                                       argSym: quotes.reflect.Symbol,
                                       targetType: quotes.reflect.Symbol): Expr[Boolean] = {
   extractSerializeDefaults(argSym).orElse(extractSerializeDefaults(targetType)) match {
@@ -210,7 +210,7 @@ private def serDfltVals(using quotes: Quotes)(thisOuter: Expr[upickle.core.Types
   }
 }
 
-private def writeLengthImpl[T](thisOuter: Expr[upickle.core.Types with upickle.implicits.MacrosCommon],
+private def writeLengthImpl[T](thisOuter: Expr[upickle.core.Types & upickle.implicits.MacrosCommon],
                                        v: Expr[T])
                                       (using quotes: Quotes, t: Type[T]): Expr[Int] =
   import quotes.reflect.*
@@ -257,13 +257,13 @@ private def writeLengthImpl[T](thisOuter: Expr[upickle.core.Types with upickle.i
       }
       .foldLeft('{0}) { case (prev, next) => '{$prev + $next} }
 
-private[upickle] inline def writeSnippets[R, T, W[_]](inline thisOuter: upickle.core.Types with upickle.implicits.MacrosCommon,
+private[upickle] inline def writeSnippets[R, T, W[_]](inline thisOuter: upickle.core.Types & upickle.implicits.MacrosCommon,
                                    inline self: upickle.implicits.CaseClassReadWriters#CaseClassWriter[T],
                                    inline v: T,
                                    inline ctx: _root_.upickle.core.ObjVisitor[_, R]): Unit =
   ${writeSnippetsImpl[R, T, W]('thisOuter, 'self, 'v, 'ctx)}
 
-private def writeSnippetsImpl[R, T, W[_]](thisOuter: Expr[upickle.core.Types with upickle.implicits.MacrosCommon],
+private def writeSnippetsImpl[R, T, W[_]](thisOuter: Expr[upickle.core.Types & upickle.implicits.MacrosCommon],
                             self: Expr[upickle.implicits.CaseClassReadWriters#CaseClassWriter[T]],
                             v: Expr[T],
                             ctx: Expr[_root_.upickle.core.ObjVisitor[_, R]])
@@ -359,8 +359,8 @@ private[upickle] inline def isMemberOfSealedHierarchy[T]: Boolean = ${ isMemberO
 private def isMemberOfSealedHierarchyImpl[T](using Quotes, Type[T]): Expr[Boolean] =
   Expr(sealedHierarchyParents[T].nonEmpty)
 
-private[upickle] inline def tagKey[T](inline thisOuter: upickle.core.Types with upickle.implicits.MacrosCommon): String = ${ tagKeyImpl[T]('thisOuter) }
-private def tagKeyImpl[T](using Quotes, Type[T])(thisOuter: Expr[upickle.core.Types with upickle.implicits.MacrosCommon]): Expr[String] =
+private[upickle] inline def tagKey[T](inline thisOuter: upickle.core.Types & upickle.implicits.MacrosCommon): String = ${ tagKeyImpl[T]('thisOuter) }
+private def tagKeyImpl[T](using Quotes, Type[T])(thisOuter: Expr[upickle.core.Types & upickle.implicits.MacrosCommon]): Expr[String] =
   import quotes.reflect._
 
   // `case object`s extend from `Mirror`, which is `sealed` and will never have a `@key` annotation

@@ -228,7 +228,7 @@ trait Types { types: Config =>
   object TaggedReadWriter{
     class Leaf[T](c: ClassTag[_],
                   private[upickle] override val tagKey: String,
-                  tagValue: String, r: ObjectWriter[T] with Reader[T]) extends TaggedReadWriter[T]{
+                  tagValue: String, r: ObjectWriter[T] & Reader[T]) extends TaggedReadWriter[T]{
 
       def findReader(s: String) = if (s == tagValue) r else null
       override def findWriterWithKey(v: Any) = {
