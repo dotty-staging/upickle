@@ -272,7 +272,7 @@ case class AbortException(clue: String,
                           index: Int,
                           line: Int,
                           col: Int,
-                          cause: Throwable) extends Exception(clue + " at index " + index, cause)
+                          cause: Throwable | Null) extends Exception(clue + " at index " + index, cause)
 
 /**
   * Throw this inside a [[Visitor]]'s handler functions to fail the processing

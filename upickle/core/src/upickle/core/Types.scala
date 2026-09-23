@@ -166,7 +166,7 @@ trait Types { types: Config =>
   trait TaggedReader[T] extends SimpleReader[T]{
     private[upickle] def tagKey: String = tagName
 
-    def findReader(s: String): Reader[T]
+    def findReader(s: String): Reader[T] | Null
 
     override def expectedMsg = taggedExpectedMsg
     override def visitArray(length: Int, index: Int) = taggedArrayContext(this, index)
@@ -192,7 +192,7 @@ trait Types { types: Config =>
   }
 
   trait TaggedWriter[T] extends Writer[T]{
-    def findWriterWithKey(v: Any): (String, String, ObjectWriter[T])
+    def findWriterWithKey(v: Any): (String, String, ObjectWriter[T]) | Null
 
     def write0[R](out: Visitor[_, R], v: T): R = {
       val (tagKey, tagValue, w) = findWriterWithKey(v)

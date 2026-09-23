@@ -1,5 +1,7 @@
 package upickle.core
 
+import scala.compiletime.uninitialized
+
 /**
   * A [[CharSequence]] that wraps an array of elements without any copying.
   *
@@ -22,7 +24,7 @@ class WrapElemArrayCharSeq(arr: Array[Elem], start: Int, length0: Int) extends C
     new WrapElemArrayCharSeq(arr, start + newStart, newEnd - newStart)
   }
 
-  private[this] var toString0: String = null
+  private[this] var toString0: String = uninitialized
   override def toString = {
     if (toString0 != null) toString0
     else {

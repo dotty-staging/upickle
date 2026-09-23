@@ -1,5 +1,7 @@
 package ujson
 
+import scala.compiletime.uninitialized
+
 import upickle.core.{ArrVisitor, ObjVisitor, Visitor}
 
 /**
@@ -78,7 +80,7 @@ trait JsVisitor[-T, +J] extends Visitor[T, J]{
     else new ObjVisitor[T, J] {
       val wrapped = visitArray(length, index)
       var lastKeyIndex = -1
-      var lastNested: ArrVisitor[T, T] = null
+      var lastNested: ArrVisitor[T, T] = uninitialized
       def subVisitor = JsVisitor.this
       def visitKey(index: Int) = {
         lastNested = wrapped.subVisitor.visitArray(2, index).asInstanceOf[ArrVisitor[T, T]]

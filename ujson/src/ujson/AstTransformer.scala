@@ -1,4 +1,6 @@
 package ujson
+
+import scala.compiletime.uninitialized
 import upickle.core._
 
 import upickle.core.compat._
@@ -26,7 +28,7 @@ trait AstTransformer[I] extends ujson.Transformer[I] with JsVisitor[I, I]{
   class AstObjVisitor[T](build: T => I)
                         (implicit factory: Factory[(String, I), T])extends ObjVisitor[I, I] {
 
-    private[this] var key: String = null
+    private[this] var key: String = uninitialized
     private[this] val vs = factory.newBuilder
     def subVisitor = AstTransformer.this
     def visitKey(index: Int) = upickle.core.StringVisitor

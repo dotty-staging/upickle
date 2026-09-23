@@ -90,7 +90,7 @@ class TraceVisitor[T, J](
   override def visitObject(length: Int, jsonableKeys: Boolean, index: Int): ObjVisitor[T, J] = {
     val objVisitor = super.visitObject(length, jsonableKeys, index)
     new ObjVisitor[T, J] with HasPath {
-      private var key: String = _
+      private var key: String | Null = null
 
       override def visitKey(index: Int): Visitor[_, _] = new TraceVisitor[Nothing, Any](
         objVisitor.visitKey(index),
@@ -98,8 +98,9 @@ class TraceVisitor[T, J](
         wrapper.asInstanceOf[TraceVisitor.Wrapper[Nothing, Any]]
       ) {
         override def visitString(s: CharSequence, index: Int): Any = {
-          key = s.toString
-          this.delegate.visitString(key, index)
+          val k = s.toString
+          key = k
+          this.delegate.visitString(k, index)
         }
       }
 

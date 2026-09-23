@@ -1,5 +1,7 @@
 package upickle.core
 
+import scala.compiletime.uninitialized
+
 
 /**
   * Models a growable [[buffer]] of Elems, which are Chars or Bytes. We maintain
@@ -23,7 +25,7 @@ package upickle.core
   */
 trait BufferingElemParser{
 
-  private[this] var buffer: Array[Elem] = null
+  private[this] var buffer: Array[Elem] = uninitialized
   private[this] var bufferGrowCount = 0
   private[this] var bufferCopyCount = 0
   def getBuffer = buffer
