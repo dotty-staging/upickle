@@ -39,13 +39,13 @@ trait ReadersVersionSpecific
           params(currentIndex) = v
         }
 
-      def subVisitor: Visitor[_, _] =
+      def subVisitor: Visitor[?, ?] =
         if (currentIndex == -1) {
-          if (hasFlattenOnMap) visitorMap.asInstanceOf[Visitor[_, _]]
+          if (hasFlattenOnMap) visitorMap.asInstanceOf[Visitor[?, ?]]
           else upickle.core.NoOpVisitor
         } 
         else {
-          visitors(currentIndex).asInstanceOf[Visitor[_, _]]
+          visitors(currentIndex).asInstanceOf[Visitor[?, ?]]
         }
 
       def visitKeyValue(v: Any): Unit =
@@ -133,9 +133,9 @@ trait ReadersVersionSpecific
 
     case m: Mirror.SumOf[T] =>
       implicit val currentlyDeriving: upickle.core.CurrentlyDeriving[T] = new upickle.core.CurrentlyDeriving()
-      val readers: List[Reader[_ <: T]] = compiletime.summonAll[Tuple.Map[m.MirroredElemTypes, Reader]]
+      val readers: List[Reader[? <: T]] = compiletime.summonAll[Tuple.Map[m.MirroredElemTypes, Reader]]
         .toList
-        .asInstanceOf[List[Reader[_ <: T]]]
+        .asInstanceOf[List[Reader[? <: T]]]
 
       Reader.merge[T](macros.tagKey[T](outerThis), readers: _*)
   }
@@ -177,9 +177,9 @@ trait ReadersVersionSpecific
 
       def storeAggregatedValue(currentIndex: Int, v: Any): Unit = params(currentIndex) = v
 
-      def subVisitor: Visitor[_, _] =
+      def subVisitor: Visitor[?, ?] =
         if (currentIndex == -1) upickle.core.NoOpVisitor
-        else visitors.productElement(currentIndex).asInstanceOf[Visitor[_, _]]
+        else visitors.productElement(currentIndex).asInstanceOf[Visitor[?, ?]]
 
       def visitKeyValue(v: Any): Unit =
         val k = objectAttributeKeyReadMap(v.toString).toString

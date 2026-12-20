@@ -3,7 +3,7 @@ import java.io.ByteArrayOutputStream
 import upickle.core.NoOpVisitor
 
 package object upack{
-  def transform[T](t: Readable, v: upickle.core.Visitor[_, T]) = t.transform(v)
+  def transform[T](t: Readable, v: upickle.core.Visitor[?, T]) = t.transform(v)
 
   /**
     * Read the given MessagePack input into a MessagePack struct

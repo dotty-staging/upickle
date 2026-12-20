@@ -3,7 +3,7 @@ import upickle.core.BufferedValue
 
 package object ujson{
   def transform[T](t: Readable,
-                   v: upickle.core.Visitor[_, T],
+                   v: upickle.core.Visitor[?, T],
                    sortKeys: Boolean = false): T = {
     BufferedValue.maybeSortKeysTransform(Readable, t, sortKeys, v)
   }

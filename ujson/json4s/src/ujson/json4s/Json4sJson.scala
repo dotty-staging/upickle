@@ -7,7 +7,7 @@ object Json4sJson extends Json4sJson(false, false)
 
 class Json4sJson(useBigDecimalForDouble: Boolean, useBigIntForLong: Boolean)
   extends ujson.AstTransformer[JValue] {
-  def transform[T](j: JValue, f: Visitor[_, T]) = j match{
+  def transform[T](j: JValue, f: Visitor[?, T]) = j match{
     case JArray(xs) => transformArray(f, xs)
     case JBool(b) => if (b) f.visitTrue(-1) else f.visitFalse(-1)
     case JDecimal(d) => f.visitFloat64String(d.toString, -1)

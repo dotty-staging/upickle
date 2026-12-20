@@ -6,7 +6,7 @@ import io.circe.{Json, JsonNumber}
 import scala.collection.mutable.ArrayBuffer
 object CirceJson extends ujson.AstTransformer[Json]{
 
-  override def transform[T](j: Json, f: Visitor[_, T]) = j.fold(
+  override def transform[T](j: Json, f: Visitor[?, T]) = j.fold(
     f.visitNull(-1),
     if (_) f.visitTrue(-1) else f.visitFalse(-1),
     n => f.visitFloat64(n.toDouble, -1),

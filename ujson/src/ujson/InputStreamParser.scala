@@ -21,7 +21,7 @@ extends ByteParser[J] with upickle.core.BufferingInputStreamParser{
 }
 
 object InputStreamParser extends Transformer[java.io.InputStream]{
-  def transform[T](j: java.io.InputStream, f: Visitor[_, T]) = {
+  def transform[T](j: java.io.InputStream, f: Visitor[?, T]) = {
     val p = new InputStreamParser[T](j)
     p.parse(f)
   }

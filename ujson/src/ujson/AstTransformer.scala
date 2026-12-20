@@ -8,12 +8,12 @@ import scala.language.higherKinds
 trait AstTransformer[I] extends ujson.Transformer[I] with JsVisitor[I, I]{
   def apply(t: Readable): I = t.transform(this)
 
-  def transformArray[T](f: Visitor[_, T], items: Iterable[I]) = {
+  def transformArray[T](f: Visitor[?, T], items: Iterable[I]) = {
     val ctx = f.visitArray(items.size, -1).narrow
     for(item <- items) ctx.visitValue(transform(item, ctx.subVisitor), -1)
     ctx.visitEnd(-1)
   }
-  def transformObject[T](f: Visitor[_, T], items: Iterable[(String, I)]) = {
+  def transformObject[T](f: Visitor[?, T], items: Iterable[(String, I)]) = {
     val ctx = f.visitObject(items.size, true, -1).narrow
     for(kv <- items) {
       val keyVisitor = ctx.visitKey(-1)

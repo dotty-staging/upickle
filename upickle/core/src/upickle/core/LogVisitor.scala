@@ -34,7 +34,7 @@ class LogVisitor[-T, +V](downstream: Visitor[T, V], log: String => Unit = printl
     val d = downstream.visitObject(length, jsonableKeys, index)
     new ObjVisitor[T, V] {
       def logIndented(s: String) = log(indent + s)
-      def visitKey(index: Int): Visitor[_, _] = {
+      def visitKey(index: Int): Visitor[?, ?] = {
         logIndented(s"visitKey($index)")
         new LogVisitor(d.visitKey(index), s => logIndented(indent + s))
       }
@@ -43,7 +43,7 @@ class LogVisitor[-T, +V](downstream: Visitor[T, V], log: String => Unit = printl
         d.visitKeyValue(v)
       }
 
-      def subVisitor: Visitor[_, _] = {
+      def subVisitor: Visitor[?, ?] = {
         logIndented(s"subVisitor")
         new LogVisitor(d.subVisitor, s => logIndented(indent + s))
       }
@@ -62,7 +62,7 @@ class LogVisitor[-T, +V](downstream: Visitor[T, V], log: String => Unit = printl
     val d = downstream.visitArray(length, index)
     new ArrVisitor[T, V] {
       def logIndented(s: String) = log("  " + s)
-      def subVisitor: Visitor[_, _] = {
+      def subVisitor: Visitor[?, ?] = {
         logIndented(s"subVisitor")
         new LogVisitor(d.subVisitor, s => logIndented("  " + s))
       }

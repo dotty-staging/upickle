@@ -25,5 +25,5 @@ private[ujson] final class StringParser[J](s: String) extends CharParser[J]{
 }
 
 object StringParser extends Transformer[String]{
-  def transform[T](j: String, f: Visitor[_, T]) = new StringParser(j).parse(f)
+  def transform[T](j: String, f: Visitor[?, T]) = new StringParser(j).parse(f)
 }

@@ -221,7 +221,7 @@ private def writeLengthImpl[T](thisOuter: Expr[upickle.core.Types & upickle.impl
         val typeSymbol = subsitituted.typeSymbol
         if (isCollectionFlattenable(subsitituted)) {
           List(
-            '{${select.asExprOf[Iterable[(_, _)]]}.size}
+            '{${select.asExprOf[Iterable[(?, ?)]]}.size}
           )
         }
         else if (isCaseClass(typeSymbol)) {
@@ -260,13 +260,13 @@ private def writeLengthImpl[T](thisOuter: Expr[upickle.core.Types & upickle.impl
 private[upickle] inline def writeSnippets[R, T, W[_]](inline thisOuter: upickle.core.Types & upickle.implicits.MacrosCommon,
                                    inline self: upickle.implicits.CaseClassReadWriters#CaseClassWriter[T],
                                    inline v: T,
-                                   inline ctx: _root_.upickle.core.ObjVisitor[_, R]): Unit =
+                                   inline ctx: _root_.upickle.core.ObjVisitor[?, R]): Unit =
   ${writeSnippetsImpl[R, T, W]('thisOuter, 'self, 'v, 'ctx)}
 
 private def writeSnippetsImpl[R, T, W[_]](thisOuter: Expr[upickle.core.Types & upickle.implicits.MacrosCommon],
                             self: Expr[upickle.implicits.CaseClassReadWriters#CaseClassWriter[T]],
                             v: Expr[T],
-                            ctx: Expr[_root_.upickle.core.ObjVisitor[_, R]])
+                            ctx: Expr[_root_.upickle.core.ObjVisitor[?, R]])
                            (using Quotes, Type[T], Type[R], Type[W]): Expr[Unit] =
 
   import quotes.reflect.*
@@ -599,7 +599,7 @@ private def validateFlattenAnnotationImpl[T](using Quotes, Type[T]): Expr[Unit] 
 
 private def isCollectionFlattenable(using Quotes)(tpe: quotes.reflect.TypeRepr): Boolean = {
   import quotes.reflect._
-  tpe <:< TypeRepr.of[Iterable[(String, _)]]
+  tpe <:< TypeRepr.of[Iterable[(String, ?)]]
 }
 
 private def isCaseClass(using Quotes)(typeSymbol: quotes.reflect.Symbol): Boolean = {

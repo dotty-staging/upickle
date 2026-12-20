@@ -5,7 +5,7 @@ import upickle.core.{ArrVisitor, ObjVisitor}
 import scala.scalajs.js
 
 object WebJson extends ujson.Transformer[js.Any]{
-  def transform[T](j: js.Any, f: upickle.core.Visitor[_, T]): T = {
+  def transform[T](j: js.Any, f: upickle.core.Visitor[?, T]): T = {
     (j: Any) match{
       case s: String => f.visitString(s, -1)
       case n: Double => f.visitFloat64(n, -1)

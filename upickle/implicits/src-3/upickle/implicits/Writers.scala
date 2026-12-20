@@ -19,7 +19,7 @@ trait WritersVersionSpecific
       def writer = new CaseClassWriter[T] {
         def length(v: T) = macros.writeLength[T](outerThis, v)
 
-        override def write0[R](out: Visitor[_, R], v: T): R = {
+        override def write0[R](out: Visitor[?, R], v: T): R = {
           if (v == null) out.visitNull(-1)
           else {
             val ctx = out.visitObject(length(v), true, -1)
@@ -33,7 +33,7 @@ trait WritersVersionSpecific
           }
         }
 
-        def writeToObject[R](ctx: _root_.upickle.core.ObjVisitor[_, R], v: T): Unit =
+        def writeToObject[R](ctx: _root_.upickle.core.ObjVisitor[?, R], v: T): Unit =
           macros.writeSnippets[R, T, Writer](
             outerThis,
             this,
@@ -62,9 +62,9 @@ trait WritersVersionSpecific
 
     case _: Mirror.SumOf[T] =>
       implicit val currentlyDeriving: upickle.core.CurrentlyDeriving[T] = new upickle.core.CurrentlyDeriving()
-      val writers: List[Writer[_ <: T]] = compiletime.summonAll[Tuple.Map[m.MirroredElemTypes, Writer]]
+      val writers: List[Writer[? <: T]] = compiletime.summonAll[Tuple.Map[m.MirroredElemTypes, Writer]]
         .toList
-        .asInstanceOf[List[Writer[_ <: T]]]
+        .asInstanceOf[List[Writer[? <: T]]]
 
       Writer.merge[T](writers: _*): Writer[T]
   }

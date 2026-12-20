@@ -25,7 +25,7 @@ trait Api
 
   private def maybeSortKeysTransform[T: Writer, V](t: T,
                                                    sortKeys: Boolean,
-                                                   f: Visitor[_, V]): V = {
+                                                   f: Visitor[?, V]): V = {
     BufferedValue.maybeSortKeysTransform(implicitly[Writer[T]], t, sortKeys, f)
   }
   /**
@@ -142,8 +142,8 @@ trait Api
   def readwriter[T: ReadWriter] = implicitly[ReadWriter[T]]
 
   case class transform[T: Writer](t: T) extends upack.Readable with ujson.Readable {
-    def transform[V](f: Visitor[_, V]): V = writer[T].transform(t, f)
-    def to[V](f: Visitor[_, V]): V = transform(f)
+    def transform[V](f: Visitor[?, V]): V = writer[T].transform(t, f)
+    def to[V](f: Visitor[?, V]): V = transform(f)
     def to[V](implicit f: Reader[V]): V = transform(f)
   }
 
@@ -156,7 +156,7 @@ trait Api
   def stringKeyRW[T](readwriter: ReadWriter[T]): ReadWriter[T] = {
     new ReadWriter.Delegate[T](readwriter) {
       override def isJsonDictKey = true
-      def write0[R](out: Visitor[_, R], v: T): R = readwriter.write0(out, v)
+      def write0[R](out: Visitor[?, R], v: T): R = readwriter.write0(out, v)
     }
   }
 
@@ -167,7 +167,7 @@ trait Api
    */
   def stringKeyW[T](readwriter: Writer[T]): Writer[T] = new Writer[T]{
     override def isJsonDictKey = true
-    def write0[R](out: Visitor[_, R], v: T): R = readwriter.write0(out, v)
+    def write0[R](out: Visitor[?, R], v: T): R = readwriter.write0(out, v)
   }
 
   // End Api
@@ -197,7 +197,7 @@ trait LegacyApi extends Api with Annotator{
   sealed trait TaggedReaderState
   object TaggedReaderState{
     case object Initializing extends TaggedReaderState
-    case class Parsing(f: Reader[_]) extends TaggedReaderState
+    case class Parsing(f: Reader[?]) extends TaggedReaderState
     case class Parsed(res: Any) extends TaggedReaderState
   }
   override def taggedArrayContext[T](taggedReader: TaggedReader[T], index: Int) = new ArrVisitor[Any, T] {
@@ -229,7 +229,7 @@ trait LegacyApi extends Api with Annotator{
     }
 
   }
-  override def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[_,  R], v: T): R = {
+  override def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[?,  R], v: T): R = {
     val ctx = out.asInstanceOf[Visitor[Any, R]].visitArray(2, -1)
     ctx.visitValue(ctx.subVisitor.visitString(objectTypeKeyWriteMap(tagValue), -1), -1)
 
@@ -263,8 +263,8 @@ trait AttributeTagged extends Api with Annotator{
   override def taggedObjectContext[T](taggedReader: TaggedReader[T], index: Int) = {
     new ObjVisitor[Any, T]{
       private[this] var fastPath = false
-      private[this] var context: ObjVisitor[Any, _] = null
-      def subVisitor: Visitor[_, _] =
+      private[this] var context: ObjVisitor[Any, ?] = null
+      def subVisitor: Visitor[?, ?] =
         if (context == null) upickle.core.StringVisitor
         else context.subVisitor
 
@@ -331,9 +331,9 @@ trait AttributeTagged extends Api with Annotator{
 
     }
   }
-  override def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[_,  R], v: T): R = {
+  override def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[?,  R], v: T): R = {
 
-    if (w.isInstanceOf[SingletonWriter[_]]) out.visitString(tagValue, -1)
+    if (w.isInstanceOf[SingletonWriter[?]]) out.visitString(tagValue, -1)
     else {
       val ctx = out.asInstanceOf[Visitor[Any, R]].visitObject(w.length(v) + 1, true, -1)
       val keyVisitor = ctx.visitKey(-1)

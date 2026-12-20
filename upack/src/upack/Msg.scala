@@ -19,7 +19,7 @@ import scala.collection.mutable
   */
 sealed trait Msg extends Readable with geny.Writable{
   override def httpContentType = Some("application/octet-stream")
-  def transform[T](f: Visitor[_, T]) = Msg.transform(this, f)
+  def transform[T](f: Visitor[?, T]) = Msg.transform(this, f)
 
   /**
     * Returns the `Array[Byte]` value of this [[Msg]], fails if it is not
@@ -185,7 +185,7 @@ object Msg extends MsgVisitor[Msg, Msg]{
       def update(x: Msg, y: Msg) = x.obj(i) = y
     }
   }
-  def transform[T](j: Msg, f: Visitor[_, T]): T = {
+  def transform[T](j: Msg, f: Visitor[?, T]): T = {
     j match{
       case Null => f.visitNull(-1)
       case True => f.visitTrue(-1)
@@ -210,7 +210,7 @@ object Msg extends MsgVisitor[Msg, Msg]{
     }
   }
 
-  private def visitObjContents[T](f: Visitor[_, T], items: LinkedHashMap[Msg, Msg]) = {
+  private def visitObjContents[T](f: Visitor[?, T], items: LinkedHashMap[Msg, Msg]) = {
     val obj = f.visitObject(items.size, true, -1)
     val kvs = items.iterator
     while(kvs.hasNext){
@@ -224,7 +224,7 @@ object Msg extends MsgVisitor[Msg, Msg]{
     obj.visitEnd(-1)
   }
 
-  private def visitArrContents[T](f: Visitor[_, T], items: mutable.ArrayBuffer[Msg]) = {
+  private def visitArrContents[T](f: Visitor[?, T], items: mutable.ArrayBuffer[Msg]) = {
     val arr = f.visitArray(items.length, -1)
     var i = 0
     val itemsLength = items.length

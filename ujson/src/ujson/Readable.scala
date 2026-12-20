@@ -7,22 +7,22 @@ import upickle.core.{Visitor, ObjArrVisitor}
 import scala.language.implicitConversions
 
 trait Readable {
-  def transform[T](f: Visitor[_, T]): T
+  def transform[T](f: Visitor[?, T]): T
 }
 
 object Readable extends ReadableLowPri with Transformer[Readable]{
-  def transform[T](j: ujson.Readable, f: upickle.core.Visitor[_, T]): T = {
+  def transform[T](j: ujson.Readable, f: upickle.core.Visitor[?, T]): T = {
     j.transform(f) 
   }
   case class fromTransformer[T](t: T, w: Transformer[T]) extends Readable{
-    def transform[T](f: Visitor[_, T]): T = {
+    def transform[T](f: Visitor[?, T]): T = {
       w.transform(t, f)
     }
   }
   implicit def fromString(s: String): fromTransformer[String] = new fromTransformer(s, StringParser)
   implicit def fromCharSequence(s: CharSequence): fromTransformer[CharSequence] = new fromTransformer(s, CharSequenceParser)
   implicit def fromPath(s: java.nio.file.Path): Readable = new Readable {
-    override def transform[T](f: Visitor[_, T]) = {
+    override def transform[T](f: Visitor[?, T]) = {
       val inputStream = java.nio.file.Files.newInputStream(s)
       try InputStreamParser.transform(inputStream, f)
       finally inputStream.close()
@@ -35,6 +35,6 @@ object Readable extends ReadableLowPri with Transformer[Readable]{
 
 trait ReadableLowPri{
   implicit def fromReadable[T](s: T)(implicit conv: T => geny.Readable): Readable = new Readable{
-    def transform[T](f: Visitor[_, T]): T = conv(s).readBytesThrough(InputStreamParser.transform(_, f))
+    def transform[T](f: Visitor[?, T]): T = conv(s).readBytesThrough(InputStreamParser.transform(_, f))
   }
 }

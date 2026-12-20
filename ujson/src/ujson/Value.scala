@@ -107,7 +107,7 @@ sealed trait Value extends Readable with geny.Writable{
     */
   def update(s: Value.Selector, f: Value => Value): Unit = s(this) = f(s(this))
 
-  def transform[T](f: Visitor[_, T]) = Value.transform(this, f)
+  def transform[T](f: Visitor[?, T]) = Value.transform(this, f)
   override def toString = render()
   def render(indent: Int = -1, escapeUnicode: Boolean = false) = this.transform(StringRenderer(indent, escapeUnicode)).toString
 
@@ -155,7 +155,7 @@ object Value extends AstTransformer[Value]{
   implicit def JsonableString(s: CharSequence): Str = Str(s.toString)
 
 
-  def transform[T](j: Value, f: Visitor[_, T]): T = {
+  def transform[T](j: Value, f: Visitor[?, T]): T = {
     j match{
       case ujson.Null => f.visitNull(-1)
       case ujson.True => f.visitTrue(-1)

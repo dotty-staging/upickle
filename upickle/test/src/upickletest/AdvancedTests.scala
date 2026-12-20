@@ -61,7 +61,7 @@ object All {
 import upickle.default.{ReadWriter, macroRW}
 sealed trait Gadt[T]
 object Gadt{
-  implicit def rw[T]: ReadWriter[Gadt[T]] = macroRW[Gadt[_]].asInstanceOf[ReadWriter[Gadt[T]]]
+  implicit def rw[T]: ReadWriter[Gadt[T]] = macroRW[Gadt[?]].asInstanceOf[ReadWriter[Gadt[T]]]
   case class IsDir(path: String) extends Gadt[Boolean]
   object IsDir{
     implicit val rw: ReadWriter[IsDir] = macroRW
@@ -83,7 +83,7 @@ object Gadt{
 sealed trait Gadt2[T, V]
 object Gadt2{
   implicit def rw[T, V: ReadWriter]: ReadWriter[Gadt2[T, V]] =
-    macroRW[Gadt2[_, V]].asInstanceOf[ReadWriter[Gadt2[T, V]]]
+    macroRW[Gadt2[?, V]].asInstanceOf[ReadWriter[Gadt2[T, V]]]
 
   case class IsDir[V](v: V) extends Gadt2[Boolean, V]
   object IsDir{

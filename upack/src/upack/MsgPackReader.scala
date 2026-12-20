@@ -30,7 +30,7 @@ abstract class BaseMsgPackReader extends upickle.core.BufferingByteParser{
 
   private[this] var index = 0
   def getIndex = index
-  def parse[T](visitor: Visitor[_, T]): T = {
+  def parse[T](visitor: Visitor[?, T]): T = {
 
     val n = getByteSafe(index)
     (n & 0xFF: @switch) match{
@@ -98,44 +98,44 @@ abstract class BaseMsgPackReader extends upickle.core.BufferingByteParser{
         } else ???
     }
   }
-  def parseExt[T](n: Int, visitor: Visitor[_, T]) = {
+  def parseExt[T](n: Int, visitor: Visitor[?, T]) = {
     val (arr, i, j) = sliceArr(index + 1, n)
     val res = visitor.visitExt(getByteSafe(index), arr, i, j, index)
     index += n + 1
     res
   }
 
-  def parseStr[T](n: Int, visitor: Visitor[_, T]) = {
+  def parseStr[T](n: Int, visitor: Visitor[?, T]) = {
     val res = visitor.visitString(sliceString(index, index + n), index)
     index += n
     res
   }
-  def parseBin[T](n: Int, visitor: Visitor[_, T]) = {
+  def parseBin[T](n: Int, visitor: Visitor[?, T]) = {
     val (arr, i, j) = sliceArr(index, n)
     val res = visitor.visitBinary(arr, i, j, index)
     index += n
     res
   }
-  def parseMap[T](n: Int, visitor: Visitor[_, T]) = {
+  def parseMap[T](n: Int, visitor: Visitor[?, T]) = {
     val obj = visitor.visitObject(n, true, index)
 
     var i = 0
     while(i < n){
       val keyVisitor = obj.visitKey(index)
-      obj.visitKeyValue(parse(keyVisitor.asInstanceOf[Visitor[_, T]]))
-      obj.narrow.visitValue(parse(obj.subVisitor.asInstanceOf[Visitor[_, T]]), index)
+      obj.visitKeyValue(parse(keyVisitor.asInstanceOf[Visitor[?, T]]))
+      obj.narrow.visitValue(parse(obj.subVisitor.asInstanceOf[Visitor[?, T]]), index)
       dropBufferUntil(index)
       i += 1
     }
     obj.visitEnd(index)
   }
-  def parseArray[T](n: Int, visitor: Visitor[_, T]) = {
+  def parseArray[T](n: Int, visitor: Visitor[?, T]) = {
     val arr = visitor.visitArray(n, index)
 
     var i = 0
 
     while(i < n){
-      val v = parse(arr.subVisitor.asInstanceOf[Visitor[_, T]])
+      val v = parse(arr.subVisitor.asInstanceOf[Visitor[?, T]])
       arr.narrow.visitValue(v, index)
       dropBufferUntil(index)
       i += 1

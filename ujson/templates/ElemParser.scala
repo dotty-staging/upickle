@@ -68,7 +68,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     * valid, as well as more traditional documents like [1,2,3,4,5]. However,
     * multiple top-level objects are not allowed.
     */
-  final def parse(facade: Visitor[_, J]): J = {
+  final def parse(facade: Visitor[?, J]): J = {
     val (value, i) = parseTopLevel(0, facade)
     var j = i
     while (!atEof(j)) {
@@ -108,7 +108,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    * side-effect that we know exactly how the user represented the
    * number.
    */
-  protected[this] final def parseNum(i: Int, ctxt: ObjArrVisitor[Any, J], facade: Visitor[_, J]): Int = {
+  protected[this] final def parseNum(i: Int, ctxt: ObjArrVisitor[Any, J], facade: Visitor[?, J]): Int = {
     var j = i
     var c = getElemSafe(j)
     var decIndex = -1
@@ -162,7 +162,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     j
   }
 
-  def visitFloat64StringPartsWithWrapper(facade: Visitor[_, J],
+  def visitFloat64StringPartsWithWrapper(facade: Visitor[?, J],
                                          decIndex: Int,
                                          expIndex: Int,
                                          i: Int,
@@ -191,7 +191,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    *
    * This method has all the same caveats as the previous method.
    */
-  protected[this] final def parseNumTopLevel(i: Int, facade: Visitor[_, J]): (J, Int) = {
+  protected[this] final def parseNumTopLevel(i: Int, facade: Visitor[?, J]): (J, Int) = {
     var j = i
     var c = getElemSafe(j)
     var decIndex = -1
@@ -281,7 +281,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] final def parseTrue(i: Int, facade: Visitor[_, J]): J = {
+  protected[this] final def parseTrue(i: Int, facade: Visitor[?, J]): J = {
     requestUntilOrThrow(i + 3)
     if (getElemUnsafe(i + 1) == 'r' && getElemUnsafe(i + 2) == 'u' && getElemUnsafe(i + 3) == 'e') {
       facade.visitTrue(i)
@@ -295,7 +295,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] final def parseFalse(i: Int, facade: Visitor[_, J]): J = {
+  protected[this] final def parseFalse(i: Int, facade: Visitor[?, J]): J = {
     requestUntilOrThrow(i + 4)
 
     if (getElemUnsafe(i + 1) == 'a' && getElemUnsafe(i + 2) == 'l' && getElemUnsafe(i + 3) == 's' && getElemUnsafe(i + 4) == 'e') {
@@ -310,7 +310,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] final def parseNull(i: Int, facade: Visitor[_, J]): J = {
+  protected[this] final def parseNull(i: Int, facade: Visitor[?, J]): J = {
     requestUntilOrThrow(i + 3)
     if (getElemUnsafe(i + 1) == 'u' && getElemUnsafe(i + 2) == 'l' && getElemUnsafe(i + 3) == 'l') {
       facade.visitNull(i)
@@ -319,7 +319,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     }
   }
 
-  protected[this] final def parseTopLevel(i: Int, facade: Visitor[_, J]): (J, Int) = {
+  protected[this] final def parseTopLevel(i: Int, facade: Visitor[?, J]): (J, Int) = {
     try parseTopLevel0(i, facade)
     catch reject(i)
   }
@@ -327,7 +327,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
    * Parse and return the next JSON value and the position beyond it.
    */
   @tailrec
-  protected[this] final def parseTopLevel0(i: Int, facade: Visitor[_, J]): (J, Int) = {
+  protected[this] final def parseTopLevel0(i: Int, facade: Visitor[?, J]): (J, Int) = {
     (getElemSafe(i): @switch) match {
       // ignore whitespace
       case ' ' | '\t' | '\r' => parseTopLevel0(i + 1, facade)
@@ -378,8 +378,8 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
   @tailrec
   protected[this] final def parseNested(state: Int,
                                         i: Int,
-                                        stackHead: ObjArrVisitor[_, J],
-                                        stackTail: List[ObjArrVisitor[_, J]]) : (J, Int) = {
+                                        stackHead: ObjArrVisitor[?, J],
+                                        stackTail: List[ObjArrVisitor[?, J]]) : (J, Int) = {
     (getElemSafe(i): @switch) match{
       case ' ' | '\t' | '\r' | '\n' =>
         parseNested(state, i + 1, stackHead, stackTail)
@@ -407,28 +407,28 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
       case '[' =>
         failIfNotData(state, i)
         val ctx =
-          try stackHead.subVisitor.asInstanceOf[Visitor[_, J]].visitArray(-1, i)
+          try stackHead.subVisitor.asInstanceOf[Visitor[?, J]].visitArray(-1, i)
           catch reject(i)
         parseNested(ARRBEG, i + 1, ctx, stackHead :: stackTail)
 
       case '{' =>
         failIfNotData(state, i)
         val ctx =
-          try stackHead.subVisitor.asInstanceOf[Visitor[_, J]].visitObject(-1, true, i)
+          try stackHead.subVisitor.asInstanceOf[Visitor[?, J]].visitObject(-1, true, i)
           catch reject(i)
         parseNested(OBJBEG, i + 1, ctx, stackHead :: stackTail)
 
       case '-' | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
         failIfNotData(state, i)
         val ctx =
-          try parseNum(i, stackHead.narrow, stackHead.subVisitor.asInstanceOf[Visitor[_, J]])
+          try parseNum(i, stackHead.narrow, stackHead.subVisitor.asInstanceOf[Visitor[?, J]])
           catch reject(i)
         parseNested(collectionEndFor(stackHead), ctx, stackHead, stackTail)
 
       case 't' =>
         failIfNotData(state, i)
         try stackHead.narrow.visitValue(
-          parseTrue(i, stackHead.subVisitor.asInstanceOf[Visitor[_, J]]),
+          parseTrue(i, stackHead.subVisitor.asInstanceOf[Visitor[?, J]]),
           i
         )
         catch reject(i)
@@ -437,7 +437,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
       case 'f' =>
         failIfNotData(state, i)
         try stackHead.narrow.visitValue(
-          parseFalse(i, stackHead.subVisitor.asInstanceOf[Visitor[_, J]]),
+          parseFalse(i, stackHead.subVisitor.asInstanceOf[Visitor[?, J]]),
           i
         )
         catch reject(i)
@@ -446,7 +446,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
       case 'n' =>
         failIfNotData(state, i)
         try stackHead.narrow.visitValue(
-          parseNull(i, stackHead.subVisitor.asInstanceOf[Visitor[_, J]]),
+          parseNull(i, stackHead.subVisitor.asInstanceOf[Visitor[?, J]]),
           i
         )
         catch reject(i)
@@ -507,7 +507,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     case _ => dieWithFailureMessage(i, state)
   }
 
-  def tryCloseCollection(stackHead: ObjArrVisitor[_, J], stackTail: List[ObjArrVisitor[_, J]], i: Int) = {
+  def tryCloseCollection(stackHead: ObjArrVisitor[?, J], stackTail: List[ObjArrVisitor[?, J]], i: Int) = {
     if (stackTail.isEmpty) {
       Some(try stackHead.visitEnd(i) catch reject(i), i + 1)
     } else {
@@ -517,7 +517,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
 
     }
   }
-  def collectionEndFor(stackHead: ObjArrVisitor[_, _]) = {
+  def collectionEndFor(stackHead: ObjArrVisitor[?, ?]) = {
     if (stackHead.isObj) OBJEND
     else ARREND
   }
@@ -606,7 +606,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     * Char. It performs the correct checks to make sure that we don't
     * interpret a multi-char code point incorrectly.
     */
-  protected[this] final def parseStringValue(i: Int, stackHead: ObjArrVisitor[_, J]): Int = {
+  protected[this] final def parseStringValue(i: Int, stackHead: ObjArrVisitor[?, J]): Int = {
 
     val k = parseStringSimple(i + 1)
     if (k >= 0) {
@@ -619,7 +619,7 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     }
   }
 
-  protected[this] final def parseStringKey(i: Int, stackHead: ObjArrVisitor[_, J]): Int = {
+  protected[this] final def parseStringKey(i: Int, stackHead: ObjArrVisitor[?, J]): Int = {
 
     val k = parseStringSimple(i + 1)
     if (k >= 0) {
@@ -640,18 +640,18 @@ abstract class ElemParser[J] extends upickle.core.BufferingElemParser{
     k2
   }
 
-  def visitString(i: Int, s: CharSequence, stackHead: ObjArrVisitor[_, J]) = {
+  def visitString(i: Int, s: CharSequence, stackHead: ObjArrVisitor[?, J]) = {
     val v = stackHead.subVisitor.visitString(s, i)
     stackHead.narrow.visitValue(v, i)
   }
-  def visitStringKey(i: Int, s: CharSequence, stackHead: ObjArrVisitor[_, J]) = {
-    val obj = stackHead.asInstanceOf[ObjVisitor[Any, _]]
+  def visitStringKey(i: Int, s: CharSequence, stackHead: ObjArrVisitor[?, J]) = {
+    val obj = stackHead.asInstanceOf[ObjVisitor[Any, ?]]
     val keyVisitor = obj.visitKey(i)
     obj.visitKeyValue(keyVisitor.visitString(s, i))
   }
 
 
-  protected[this] final def parseStringTopLevel(i: Int, facade: Visitor[_, J]): (J, Int) = {
+  protected[this] final def parseStringTopLevel(i: Int, facade: Visitor[?, J]): (J, Int) = {
 
     val k = parseStringSimple(i + 1)
     if (k >= 0) {
