@@ -92,7 +92,7 @@ class TraceVisitor[T, J](
     new ObjVisitor[T, J] with HasPath {
       private var key: String = _
 
-      override def visitKey(index: Int): Visitor[_, _] = new TraceVisitor[Nothing, Any](
+      override def visitKey(index: Int): Visitor[?, ?] = new TraceVisitor[Nothing, Any](
         objVisitor.visitKey(index),
         this,
         wrapper.asInstanceOf[TraceVisitor.Wrapper[Nothing, Any]]

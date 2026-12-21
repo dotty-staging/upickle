@@ -35,7 +35,7 @@ object BufferedValue extends Transformer[BufferedValue]{
   def maybeSortKeysTransform[T, V](tr: Transformer[T],
                                    t: T,
                                    sortKeys: Boolean,
-                                   f: Visitor[_, V]): V = {
+                                   f: Visitor[?, V]): V = {
 
     def rec(x: BufferedValue): Unit = {
       x match {
@@ -101,7 +101,7 @@ object BufferedValue extends Transformer[BufferedValue]{
   case class Int64(i: Long, index: Int) extends BufferedValue
   case class UInt64(i: Long, index: Int) extends BufferedValue
 
-  def transform[T](j: BufferedValue, f: Visitor[_, T]): T = try{
+  def transform[T](j: BufferedValue, f: Visitor[?, T]): T = try{
     j match{
       case BufferedValue.Null(i) => f.visitNull(i)
       case BufferedValue.True(i) => f.visitTrue(i)

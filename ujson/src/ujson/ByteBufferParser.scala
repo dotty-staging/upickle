@@ -30,5 +30,5 @@ final class ByteBufferParser[J](src: ByteBuffer) extends ByteParser[J]{
 }
 
 object ByteBufferParser extends Transformer[ByteBuffer]{
-  def transform[T](j: ByteBuffer, f: Visitor[_, T]) = new ByteBufferParser(j).parse(f)
+  def transform[T](j: ByteBuffer, f: Visitor[?, T]) = new ByteBufferParser(j).parse(f)
 }

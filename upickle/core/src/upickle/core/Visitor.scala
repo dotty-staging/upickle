@@ -122,7 +122,7 @@ sealed trait ObjArrVisitor[-T, +J] {
     *
     * The returned [[Visitor]] will be used to visit this branch of the json.
     */
-  def subVisitor: Visitor[_, _]
+  def subVisitor: Visitor[?, ?]
 
   /**
     * Called on completion of visiting an array element or object field value, with the produced result, [[T]].
@@ -223,7 +223,7 @@ object Visitor{
 
 
   class MapArrContext[T, V, Z](src: ArrVisitor[T, V], f: V => Z) extends ArrVisitor[T, Z]{
-    def subVisitor: Visitor[_, _] = src.subVisitor
+    def subVisitor: Visitor[?, ?] = src.subVisitor
 
     def visitValue(v: T, index: Int): Unit = src.visitValue(v, index)
 
@@ -231,9 +231,9 @@ object Visitor{
   }
 
   class MapObjContext[T, V, Z](src: ObjVisitor[T, V], f: V => Z) extends ObjVisitor[T, Z]{
-    def subVisitor: Visitor[_, _] = src.subVisitor
+    def subVisitor: Visitor[?, ?] = src.subVisitor
 
-    def visitKey(index: Int): Visitor[_, _] = src.visitKey(index)
+    def visitKey(index: Int): Visitor[?, ?] = src.visitKey(index)
     def visitKeyValue(s: Any) = src.visitKeyValue(s)
 
     def visitValue(v: T, index: Int): Unit = src.visitValue(v, index)
@@ -250,7 +250,7 @@ trait ObjVisitor[-T, +J] extends ObjArrVisitor[T, J] {
     * @param s     the value of the key
     * @param index json source position at the start of the key being visited
     */
-  def visitKey(index: Int): Visitor[_, _]
+  def visitKey(index: Int): Visitor[?, ?]
   def visitKeyValue(v: Any): Unit
   def isObj = true
   override def narrow: ObjVisitor[Any, J] = this.asInstanceOf[ObjVisitor[Any, J]]

@@ -13,8 +13,8 @@ import upickle.core.{Visitor, Abort, ArrVisitor, Config, ObjVisitor, NoOpVisitor
 trait TupleReadWriters extends upickle.core.Types { self: Config =>
 
 
-  class TupleNWriter[V](val writers: Array[Writer[_]], val f: V => Array[Any]) extends Writer[V]{
-    def write0[R](out: Visitor[_, R], v: V): R = {
+  class TupleNWriter[V](val writers: Array[Writer[?]], val f: V => Array[Any]) extends Writer[V]{
+    def write0[R](out: Visitor[?, R], v: V): R = {
       if (v == null) out.visitNull(-1)
       else{
         val ctx = out.visitArray(writers.length, -1)
@@ -35,7 +35,7 @@ trait TupleReadWriters extends upickle.core.Types { self: Config =>
     }
   }
 
-  class TupleNReader[V](val readers: Array[Reader[_]], val f: Array[Any] => V) extends SimpleReader[V]{
+  class TupleNReader[V](val readers: Array[Reader[?]], val f: Array[Any] => V) extends SimpleReader[V]{
 
     override def expectedMsg = "expected sequence"
     override def visitArray(length: Int, index: Int) = new ArrVisitor[Any, V] {
@@ -61,7 +61,7 @@ trait TupleReadWriters extends upickle.core.Types { self: Config =>
 
       }
 
-      def subVisitor: Visitor[_, _] = {
+      def subVisitor: Visitor[?, ?] = {
         readers(facadesIndex % readers.length)
       }
     }

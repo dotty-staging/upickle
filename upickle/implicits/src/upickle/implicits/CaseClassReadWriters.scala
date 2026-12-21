@@ -21,7 +21,7 @@ trait CaseClassReadWriters extends upickle.core.Types { self: Config =>
     def length(v: V): Int
 
     @scala.annotation.nowarn
-    def write0[R](out: Visitor[_, R], v: V): R = {
+    def write0[R](out: Visitor[?, R], v: V): R = {
       if (v == null) out.visitNull(-1)
       else {
         val ctx = out.visitObject(length(v), true, -1)
@@ -30,7 +30,7 @@ trait CaseClassReadWriters extends upickle.core.Types { self: Config =>
       }
     }
 
-    def writeSnippetMappedName[R, V](ctx: _root_.upickle.core.ObjVisitor[_, R],
+    def writeSnippetMappedName[R, V](ctx: _root_.upickle.core.ObjVisitor[?, R],
                                      mappedArgsI: CharSequence,
                                      w: Any,
                                      value: Any) = {
@@ -63,7 +63,7 @@ trait CaseClassReadWriters extends upickle.core.Types { self: Config =>
   class SingletonWriter[T](f: T) extends CaseClassWriter[T] {
     def length(v: T) = 0
 
-    def writeToObject[R](ctx: ObjVisitor[_, R], v: T): Unit = () // do nothing
+    def writeToObject[R](ctx: ObjVisitor[?, R], v: T): Unit = () // do nothing
   }
 }
 

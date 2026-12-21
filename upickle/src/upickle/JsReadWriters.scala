@@ -30,7 +30,7 @@ trait LowPriReadWriters { self: JsReadWriters =>
 
   implicit def JsValueR: Reader[ujson.Value] = new Reader.Delegate(ujson.Value)
   implicit def JsValueW: Writer[ujson.Value] = new Writer[ujson.Value] {
-    def write0[R](out: Visitor[_, R], v: ujson.Value): R = ujson.transform(v, out)
+    def write0[R](out: Visitor[?, R], v: ujson.Value): R = ujson.transform(v, out)
   }
 
 }

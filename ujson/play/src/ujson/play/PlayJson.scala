@@ -7,7 +7,7 @@ import upickle.core.Visitor
 import scala.collection.mutable.ArrayBuffer
 
 object PlayJson extends ujson.AstTransformer[JsValue] {
-  def transform[T](j: JsValue, f: Visitor[_, T]): T = j match{
+  def transform[T](j: JsValue, f: Visitor[?, T]): T = j match{
     case JsArray(xs) => transformArray(f, xs)
     case JsFalse => f.visitFalse(-1)
     case JsTrue => f.visitTrue(-1)

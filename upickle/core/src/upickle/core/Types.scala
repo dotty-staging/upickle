@@ -18,7 +18,7 @@ trait Types { types: Config =>
     override def narrow[K] = this.asInstanceOf[ReadWriter[K]]
     def bimap[V](f: V => T, g: T => V): ReadWriter[V] = {
       new Visitor.MapReader[Any, T, V](ReadWriter.this) with ReadWriter[V]{
-        def write0[Z](out: Visitor[_, Z], v: V) = {
+        def write0[Z](out: Visitor[?, Z], v: V) = {
           ReadWriter.this.write(out, f(v.asInstanceOf[V]))
         }
 
@@ -31,15 +31,15 @@ trait Types { types: Config =>
     abstract class Delegate[T](other: Visitor[Any, T])
       extends Visitor.Delegate[Any, T](other) with ReadWriter[T]
 
-    def merge[T](tagKey: String, rws: ReadWriter[_ <: T]*): TaggedReadWriter[T] = {
+    def merge[T](tagKey: String, rws: ReadWriter[? <: T]*): TaggedReadWriter[T] = {
       assert(
-        rws.forall(_.isInstanceOf[TaggedReadWriter[_]]),
-        "Can only merge ReadWriters of case classes, not " + rws.filterNot(_.isInstanceOf[TaggedReadWriter[_]])
+        rws.forall(_.isInstanceOf[TaggedReadWriter[?]]),
+        "Can only merge ReadWriters of case classes, not " + rws.filterNot(_.isInstanceOf[TaggedReadWriter[?]])
       )
       new TaggedReadWriter.Node(tagKey, rws.asInstanceOf[Seq[TaggedReadWriter[T]]]:_*)
     }
 
-    def merge[T](rws: ReadWriter[_ <: T]*): TaggedReadWriter[T] = merge(tagName, rws:_*)
+    def merge[T](rws: ReadWriter[? <: T]*): TaggedReadWriter[T] = merge(tagName, rws:_*)
 
     implicit def join[T](implicit r0: Reader[T], w0: Writer[T]): ReadWriter[T] = (r0, w0) match{
       // Make sure we preserve the tagged-ness of the Readers/Writers being
@@ -60,7 +60,7 @@ trait Types { types: Config =>
       case _ =>
         new Visitor.Delegate[Any, T](r0) with ReadWriter[T]{
           override def isJsonDictKey = w0.isJsonDictKey
-          def write0[V](out: Visitor[_, V], v: T) = w0.write(out, v)
+          def write0[V](out: Visitor[?, V], v: T) = w0.write(out, v)
         }
     }
   }
@@ -111,15 +111,15 @@ trait Types { types: Config =>
 
       override def visitArray(length: Int, index: Int) = super.visitArray(length, index).asInstanceOf[ArrVisitor[Any, Z]]
     }
-    def merge[T](tagKey: String, readers0: Reader[_ <: T]*): TaggedReader.Node[T] = {
+    def merge[T](tagKey: String, readers0: Reader[? <: T]*): TaggedReader.Node[T] = {
       assert(
-        readers0.forall(_.isInstanceOf[TaggedReader[_]]),
-        "Can only merge Readers of case classes, not " + readers0.filterNot(_.isInstanceOf[TaggedReader[_]])
+        readers0.forall(_.isInstanceOf[TaggedReader[?]]),
+        "Can only merge Readers of case classes, not " + readers0.filterNot(_.isInstanceOf[TaggedReader[?]])
       )
       new TaggedReader.Node(tagKey, readers0.asInstanceOf[Seq[TaggedReader[T]]]:_*)
     }
 
-    def merge[T](readers0: Reader[_ <: T]*): TaggedReader.Node[T] = merge(tagName, readers0:_*)
+    def merge[T](readers0: Reader[? <: T]*): TaggedReader.Node[T] = merge(tagName, readers0:_*)
   }
 
   /**
@@ -136,9 +136,9 @@ trait Types { types: Config =>
      */
     def isJsonDictKey: Boolean = false
     def narrow[K] = this.asInstanceOf[Writer[K]]
-    def transform[V](v: T, out: Visitor[_, V]) = write(out, v)
-    def write0[V](out: Visitor[_, V], v: T): V
-    def write[V](out: Visitor[_, V], v: T): V = {
+    def transform[V](v: T, out: Visitor[?, V]) = write(out, v)
+    def write0[V](out: Visitor[?, V], v: T): V
+    def write[V](out: Visitor[?, V], v: T): V = {
       if (v == null) out.visitNull(-1)
       else write0(out, v)
     }
@@ -148,16 +148,16 @@ trait Types { types: Config =>
   object Writer {
 
     class MapWriterNulls[U, T](src: Writer[T], f: U => T) extends Writer[U] {
-      override def write[R](out: Visitor[_, R], v: U): R = src.write(out, f(v))
-      def write0[R](out: Visitor[_, R], v: U): R = src.write(out, f(v))
+      override def write[R](out: Visitor[?, R], v: U): R = src.write(out, f(v))
+      def write0[R](out: Visitor[?, R], v: U): R = src.write(out, f(v))
     }
     class MapWriter[U, T](src: Writer[T], f: U => T) extends Writer[U] {
-      def write0[R](out: Visitor[_, R], v: U): R = src.write(out, f(v))
+      def write0[R](out: Visitor[?, R], v: U): R = src.write(out, f(v))
     }
-    def merge[T](writers: Writer[_ <: T]*) = {
+    def merge[T](writers: Writer[? <: T]*) = {
       assert(
-        writers.forall(_.isInstanceOf[TaggedWriter[_]]),
-        "Can only merge Writers of case classes, not " + writers.filterNot(_.isInstanceOf[TaggedWriter[_]])
+        writers.forall(_.isInstanceOf[TaggedWriter[?]]),
+        "Can only merge Writers of case classes, not " + writers.filterNot(_.isInstanceOf[TaggedWriter[?]])
       )
       new TaggedWriter.Node(writers.asInstanceOf[Seq[TaggedWriter[T]]]:_*)
     }
@@ -186,7 +186,7 @@ trait Types { types: Config =>
 
       def findReader(s: String) = if (s == tagValue || s == tagShortValue) r else null
     }
-    class Node[T](private[upickle] override val tagKey: String, rs: TaggedReader[_ <: T]*) extends TaggedReader[T]{
+    class Node[T](private[upickle] override val tagKey: String, rs: TaggedReader[? <: T]*) extends TaggedReader[T]{
       def findReader(s: String) = scanChildren(rs)(_.findReader(s)).asInstanceOf[Reader[T]]
     }
   }
@@ -194,7 +194,7 @@ trait Types { types: Config =>
   trait TaggedWriter[T] extends Writer[T]{
     def findWriterWithKey(v: Any): (String, String, ObjectWriter[T])
 
-    def write0[R](out: Visitor[_, R], v: T): R = {
+    def write0[R](out: Visitor[?, R], v: T): R = {
       val (tagKey, tagValue, w) = findWriterWithKey(v)
       taggedWrite(w, tagKey, tagValue, out, v)
 
@@ -214,7 +214,7 @@ trait Types { types: Config =>
         }
       }
     }
-    class Node[T](rs: TaggedWriter[_ <: T]*) extends TaggedWriter[T]{
+    class Node[T](rs: TaggedWriter[? <: T]*) extends TaggedWriter[T]{
       override def findWriterWithKey(v: Any) =
         scanChildren(rs)(_.findWriterWithKey(v)).asInstanceOf[(String, String, ObjectWriter[T])]
     }
@@ -226,7 +226,7 @@ trait Types { types: Config =>
   }
 
   object TaggedReadWriter{
-    class Leaf[T](c: ClassTag[_],
+    class Leaf[T](c: ClassTag[?],
                   private[upickle] override val tagKey: String,
                   tagValue: String, r: ObjectWriter[T] & Reader[T]) extends TaggedReadWriter[T]{
 
@@ -236,7 +236,7 @@ trait Types { types: Config =>
         else null
       }
     }
-    class Node[T](private[upickle] override val tagKey: String, rs: TaggedReadWriter[_ <: T]*) extends TaggedReadWriter[T]{
+    class Node[T](private[upickle] override val tagKey: String, rs: TaggedReadWriter[? <: T]*) extends TaggedReadWriter[T]{
       def findReader(s: String) = scanChildren(rs)(_.findReader(s)).asInstanceOf[Reader[T]]
       override def findWriterWithKey(v: Any) =
         scanChildren(rs)(_.findWriterWithKey(v)).asInstanceOf[(String, String, ObjectWriter[T])]
@@ -249,7 +249,7 @@ trait Types { types: Config =>
 
   def taggedObjectContext[T](taggedReader: TaggedReader[T], index: Int): ObjVisitor[Any, T] = throw new Abort(taggedExpectedMsg)
 
-  def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[_, R], v: T): R
+  def taggedWrite[T, R](w: ObjectWriter[T], tagKey: String, tagValue: String, out: Visitor[?, R], v: T): R
 
   private[this] def scanChildren[T, V](xs: Seq[T])(f: T => V) = {
     var x: V = null.asInstanceOf[V]
@@ -263,7 +263,7 @@ trait Types { types: Config =>
 
   trait ObjectWriter[T] extends Writer[T]{
     def length(v: T): Int
-    def writeToObject[R](ctx: ObjVisitor[_, R], v: T): Unit
+    def writeToObject[R](ctx: ObjVisitor[?, R], v: T): Unit
   }
 }
 
@@ -295,7 +295,7 @@ object Annotator{
 
   sealed trait Checker
   object Checker{
-    case class Cls(c: Class[_]) extends Checker
+    case class Cls(c: Class[?]) extends Checker
     case class Val(v: Any) extends Checker
   }
 }

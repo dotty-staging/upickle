@@ -7,7 +7,7 @@ import scala.collection.mutable
 import scala.collection.mutable.ArrayBuffer
 
 object ArgonautJson extends ujson.AstTransformer[Json]{
-  override def transform[T](j: Json, f: Visitor[_, T]) = j.fold(
+  override def transform[T](j: Json, f: Visitor[?, T]) = j.fold(
     f.visitNull(-1),
     if (_) f.visitTrue(-1) else f.visitFalse(-1),
     n => n.toDouble match{

@@ -432,7 +432,7 @@ trait Readers extends upickle.core.Types
 
       def visitEnd(index: Int) = value
 
-      def subVisitor: Visitor[_, _] = right match{
+      def subVisitor: Visitor[?, ?] = right match{
         case null => IntReader
         case java.lang.Boolean.TRUE => implicitly[Reader[T2]]
         case java.lang.Boolean.FALSE => implicitly[Reader[T1]]
